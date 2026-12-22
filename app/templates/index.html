@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2c">
+    <title>Enterprise Multi-Agent Support</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+        <a class="brand" href="/" aria-label="Enterprise Multi-Agent Support home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 3.5 24.1 15l11.4 5-11.4 4.1L20 35.5 15.9 24 4.5 20l11.4-5L20 3.5Z" fill="currentColor"/>
+              <circle cx="20" cy="20" r="3" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Enterprise Multi-Agent Support</strong>
+          </span>
+        </a>
+
+        <button class="new-chat-button" id="newChatButton" type="button">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>New conversation</span>
+          <span class="shortcut">Ctrl / ⌘ K</span>
+        </button>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <button class="nav-item is-active" id="chatNavButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.75A2.75 2.75 0 0 1 6.75 3h10.5A2.75 2.75 0 0 1 20 5.75v7.5A2.75 2.75 0 0 1 17.25 16H10l-5.5 4v-4.9A2.75 2.75 0 0 1 4 12.25v-6.5Z"/></svg>
+          <span>Customer chat</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-item" id="reviewNavButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h10A2.25 2.25 0 0 1 19.25 6v14.25L12 16.5l-7.25 3.75V6A2.25 2.25 0 0 1 7 3.75Z"/><path d="M9 8h6M9 11h6"/></svg>
+          <span>Human review</span>
+          <span class="count-badge" id="reviewCount" hidden>0</span>
+        </button>
+
+        <div class="sidebar-section-heading">
+          <span class="sidebar-label">RECENT CONVERSATIONS</span>
+          <span class="recent-count" id="recentCount">0</span>
+        </div>
+        <div class="thread-list" id="threadList" aria-label="Recent conversations"></div>
+
+        <div class="sidebar-bottom">
+          <div class="privacy-note">
+            <span class="privacy-icon" aria-hidden="true">✦</span>
+            <div>
+              <strong>Private by design</strong>
+              <span>Conversation history stays in your workspace.</span>
+            </div>
+          </div>
+          <button class="profile-button" id="settingsButton" type="button">
+            <span class="profile-avatar">NS</span>
+            <span class="profile-copy">
+              <strong>Workspace access</strong>
+              <span>API credentials</span>
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="breadcrumbs">
+            <span>Workspace</span>
+            <span class="breadcrumb-divider">/</span>
+            <strong>Customer support</strong>
+          </div>
+          <div class="topbar-actions">
+            <div class="api-health" id="apiHealth" role="status" aria-live="polite">
+              <span class="health-dot is-checking" id="healthDot"></span>
+              <span id="healthLabel">Checking services</span>
+            </div>
+            <button class="icon-button settings-icon-button" id="topSettingsButton" type="button" aria-label="API settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/><path d="m19.4 13.5 1.1.85-1.5 2.6-1.33-.5a7.9 7.9 0 0 1-1.42.82l-.22 1.42h-3l-.22-1.42a7.9 7.9 0 0 1-1.42-.82l-1.33.5-1.5-2.6 1.1-.85a7.3 7.3 0 0 1 0-1.64l-1.1-.85 1.5-2.6 1.33.5a7.9 7.9 0 0 1 1.42-.82l.22-1.42h3l.22 1.42a7.9 7.9 0 0 1 1.42.82l1.33-.5 1.5 2.6-1.1.85a7.3 7.3 0 0 1 0 1.64Z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> CUSTOMER CARE, REIMAGINED</div>
+              <h1>How can we help <span>today?</span></h1>
+              <p>Get a clear answer, grounded in your order and our policies.</p>
+            </div>
+            <div class="secure-pill">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V6a5 5 0 0 1 10 0v2m-10 0h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/><path d="M10 12v2"/></svg>
+              Secure support session
+            </div>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="chat-panel" aria-label="Customer support conversation">
+              <div class="chat-panel-header">
+                <div class="assistant-identity">
+                  <span class="assistant-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="m16 3 3.2 9 8.8 4-8.8 3.2L16 28l-3.2-8.8L4 16l8.8-4L16 3Z" fill="currentColor"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>
+                  </span>
+                  <span>
+                    <strong>Support assistant</strong>
+                    <small><span class="online-dot"></span> Here to help, anytime</small>
+                  </span>
+                </div>
+                <div class="thread-meta">
+                  <span class="thread-label">CONVERSATION</span>
+                  <span class="thread-id" id="activeThreadLabel">New conversation</span>
+                  <button class="copy-button" id="copyThreadButton" type="button" aria-label="Copy conversation ID" title="Copy conversation ID" hidden>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
+                <div class="welcome-state" id="welcomeState">
+                  <span class="welcome-orbit orbit-one"></span>
+                  <span class="welcome-orbit orbit-two"></span>
+                  <div class="welcome-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none"><path d="m24 4 4.7 13.3L42 22l-13.3 4.7L24 40l-4.7-13.3L6 22l13.3-4.7L24 4Z" fill="currentColor"/><circle cx="24" cy="22" r="3.5" fill="#fff"/></svg>
+                  </div>
+                  <p class="welcome-kicker">A LITTLE HELP, A LOT OF CLARITY</p>
+                  <h2>Start with a question</h2>
+                  <p class="welcome-copy">I can look up an order, explain a policy, or help with a refund request.</p>
+                  <div class="suggestion-list">
+                    <button class="suggestion-chip" type="button" data-prompt="Can you check the status of my order ORD-1001?">
+                      <span class="suggestion-icon order-icon" aria-hidden="true">↗</span>
+                      Check an order
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>
+                    </button>
+                    <button class="suggestion-chip" type="button" data-prompt="What is your refund policy?">
+                      <span class="suggestion-icon policy-icon" aria-hidden="true">⌕</span>
+                      Understand a policy
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>
+                    </button>
+                    <button class="suggestion-chip" type="button" data-prompt="I would like to request a refund for order ORD-1001.">
+                      <span class="suggestion-icon refund-icon" aria-hidden="true">↩</span>
+                      Request a refund
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-compose-wrap">
+                <div class="chat-notice" id="chatNotice" role="status" aria-live="polite" hidden></div>
+                <form class="chat-compose" id="chatForm">
+                  <label class="sr-only" for="messageInput">Your message</label>
+                  <textarea id="messageInput" name="message" rows="1" maxlength="4000" placeholder="Ask about an order, a policy, or a refund..." required></textarea>
+                  <div class="compose-footer">
+                    <div class="compose-hint">
+                      <span class="compose-spark" aria-hidden="true">✦</span>
+                      <span>Answers grounded in your support data</span>
+                      <span class="hint-separator">·</span>
+                      <span>Enter to send</span>
+                    </div>
+                    <div class="compose-actions">
+                      <span class="character-count" id="characterCount">0 / 4000</span>
+                      <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
+                        <span>Send</span>
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+                <p class="disclaimer">Please don’t share passwords or full payment details in chat.</p>
+              </div>
+            </section>
+
+            <aside class="right-rail" aria-label="Support tools">
+              <section class="rail-card system-card">
+                <div class="rail-card-heading">
+                  <div class="rail-icon system-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><path d="M10 2.5 16 5v4.3c0 4-2.55 6.7-6 8.2-3.45-1.5-6-4.2-6-8.2V5l6-2.5Z"/><path d="m7.3 9.8 1.8 1.8 3.8-4"/></svg>
+                  </div>
+                  <div>
+                    <h2>System status</h2>
+                    <p>Support services at a glance</p>
+                  </div>
+                </div>
+                <div class="system-status-row">
+                  <span class="status-indicator" id="databaseStatusDot"></span>
+                  <span>Support API &amp; database</span>
+                  <strong id="databaseStatusLabel">Checking</strong>
+                </div>
+                <div class="status-footnote">Live status updates automatically.</div>
+              </section>
+
+              <section class="rail-card review-card-shell" id="reviewPanel">
+                <div class="rail-card-heading review-heading">
+                  <div class="rail-icon review-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><path d="M5.5 3h9A1.5 1.5 0 0 1 16 4.5v13l-6-3-6 3v-13A1.5 1.5 0 0 1 5.5 3Z"/><path d="M7 7h6m-6 3h6"/></svg>
+                  </div>
+                  <div>
+                    <h2>Human review</h2>
+                    <p>Securely review a refund request</p>
+                  </div>
+                  <span class="review-lock" title="Reviewer key required">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+                  </span>
+                </div>
+                <div class="review-queue" id="reviewQueue" hidden>
+                  <div class="queue-title"><span>REQUESTED IN THIS SESSION</span><span id="reviewQueueCount">0</span></div>
+                  <div id="pendingReviewList" class="pending-review-list"></div>
+                </div>
+                <form class="review-lookup-form" id="reviewLookupForm">
+                  <label for="reviewThreadId">Conversation ID</label>
+                  <input id="reviewThreadId" name="thread_id" autocomplete="off" placeholder="Paste the conversation ID" required>
+                  <label for="reviewRequestId">Review request ID</label>
+                  <input id="reviewRequestId" name="request_id" autocomplete="off" placeholder="Paste the request ID" required>
+                  <button class="secondary-button" type="submit">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+                    Load request
+                  </button>
+                </form>
+                <div class="review-status" id="reviewStatus" role="status" aria-live="polite" hidden></div>
+                <div class="review-details" id="reviewDetails" hidden>
+                  <div class="review-request-top">
+                    <span class="review-state-pill" id="reviewTypeLabel">Refund approval</span>
+                    <span class="review-amount" id="reviewAmount"></span>
+                  </div>
+                  <dl class="review-facts">
+                    <div><dt>Customer</dt><dd id="reviewCustomer"></dd></div>
+                    <div><dt>Order</dt><dd id="reviewOrderId"></dd></div>
+                    <div><dt>Order status</dt><dd id="reviewOrderStatus"></dd></div>
+                    <div><dt>Delivered</dt><dd id="reviewDelivered"></dd></div>
+                  </dl>
+                  <div class="review-actions">
+                    <button class="decision-button reject-button" id="rejectButton" type="button">Decline</button>
+                    <button class="decision-button approve-button" id="approveButton" type="button">
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>
+                      Approve
+                    </button>
+                  </div>
+                </div>
+                <div class="review-security-note">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3.3-2.1 5.5-5 6.7-2.9-1.2-5-3.4-5-6.7V4l5-2.2Z"/><path d="M8 5.2v3.3m0 2.1h.01"/></svg>
+                  Reviewer credentials are required to view or decide requests.
+                </div>
+              </section>
+
+              <section class="rail-card tip-card">
+                <div class="tip-icon" aria-hidden="true">✳</div>
+                <div>
+                  <h2>Better answers start here</h2>
+                  <p>Include your order ID when asking about delivery or refunds.</p>
+                </div>
+              </section>
+            </aside>
+          </div>
+          <footer class="page-footer">
+            <span>Customer support</span>
+            <span><span class="footer-dot"></span> Conversation data stays in your workspace</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="mobile-scrim" id="mobileScrim" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+      <form class="settings-form" id="settingsForm">
+        <div class="dialog-top">
+          <div class="dialog-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/><path d="m19.4 13.5 1.1.85-1.5 2.6-1.33-.5a7.9 7.9 0 0 1-1.42.82l-.22 1.42h-3l-.22-1.42a7.9 7.9 0 0 1-1.42-.82l-1.33.5-1.5-2.6 1.1-.85a7.3 7.3 0 0 1 0-1.64l-1.1-.85 1.5-2.6 1.33.5a7.9 7.9 0 0 1 1.42-.82l.22-1.42h3l.22 1.42a7.9 7.9 0 0 1 1.42.82l1.33-.5 1.5 2.6-1.1.85a7.3 7.3 0 0 1 0 1.64Z"/></svg>
+          </div>
+          <button class="dialog-close" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+        </div>
+        <p class="dialog-eyebrow">WORKSPACE CONNECTION</p>
+        <h2 id="settingsTitle">Connect securely</h2>
+        <p class="dialog-copy">Enter the service keys provided by your administrator. Keys are kept in this tab only and are never saved to browser storage.</p>
+        <label for="chatApiKey">Chat API key</label>
+        <input id="chatApiKey" type="password" autocomplete="off" placeholder="CHAT_API_KEY" spellcheck="false">
+        <label for="reviewerApiKey">Reviewer API key <span class="optional-label">optional</span></label>
+        <input id="reviewerApiKey" type="password" autocomplete="off" placeholder="REVIEWER_API_KEY" spellcheck="false">
+        <div class="settings-message" id="settingsMessage" role="status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button class="text-button" id="clearSettingsButton" type="button">Clear keys</button>
+          <button class="save-settings-button" type="submit">Save connection <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
