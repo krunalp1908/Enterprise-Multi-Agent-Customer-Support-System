@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title description">
+  <title id="title">Enterprise Multi-Agent Support architecture</title>
+  <desc id="description">Customer messages enter through the web interface and FastAPI, pass safety checks, and are routed by a LangGraph supervisor to order, policy, refund, and answer agents. PostgreSQL, Pinecone, Bedrock, human reviewers, OpenTelemetry, and Jaeger support the workflow.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fafc"/>
+      <stop offset="1" stop-color="#edf5f2"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#10233a"/>
+      <stop offset="1" stop-color="#1c3d58"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0 0 9 4.5 0 9Z" fill="#8093a3"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0 0 9 4.5 0 9Z" fill="#2e9c76"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+      .title { fill: #fff; font-size: 25px; font-weight: 700; }
+      .subtitle { fill: #c7d7e5; font-size: 12px; }
+      .section { fill: #8795a2; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+      .node-title { fill: #243449; font-size: 14px; font-weight: 700; }
+      .node-copy { fill: #738193; font-size: 10px; }
+      .small-label { fill: #637387; font-size: 9px; font-weight: 600; }
+      .flow { fill: none; stroke: #8093a3; stroke-width: 2; marker-end: url(#arrow); }
+      .flow-green { fill: none; stroke: #2e9c76; stroke-width: 2; marker-end: url(#arrow-green); }
+    </style>
+  </defs>
+  <rect width="1200" height="720" rx="22" fill="url(#background)"/>
+  <rect x="12" y="12" width="1176" height="76" rx="17" fill="url(#header)"/>
+  <circle cx="55" cy="50" r="21" fill="#2c9d78" opacity=".18"/>
+  <path d="m55 33 4.8 12.2L72 50l-12.2 4.8L55 67l-4.8-12.2L38 50l12.2-4.8Z" fill="#73d6af"/>
+  <text class="title" x="91" y="48">Enterprise Multi-Agent Support</text>
+  <text class="subtitle" x="92" y="69">Architecture map · customer request to grounded answer</text>
+  <rect x="950" y="31" width="210" height="36" rx="18" fill="#fff" opacity=".11"/>
+  <text x="1055" y="53" text-anchor="middle" fill="#d9e9e3" font-size="10" font-weight="600">AGENTS · DATA · HUMAN REVIEW</text>
+
+  <text class="section" x="34" y="119">REQUEST ENTRY</text>
+  <g>
+    <rect x="35" y="137" width="235" height="90" rx="14" fill="#fff" stroke="#d8e2e8"/>
+    <circle cx="69" cy="174" r="17" fill="#edf2ff"/>
+    <path d="M61 174h16m-8-8v16" stroke="#5978d8" stroke-width="2" stroke-linecap="round"/>
+    <text class="node-title" x="97" y="169">Customer chat</text>
+    <text class="node-copy" x="97" y="188">Browser interface</text>
+    <text class="node-copy" x="97" y="204">Question and conversation ID</text>
+  </g>
+  <path class="flow" d="M274 182h36"/>
+  <g>
+    <rect x="316" y="137" width="235" height="90" rx="14" fill="#fff" stroke="#d8e2e8"/>
+    <circle cx="350" cy="174" r="17" fill="#e8f7ef"/>
+    <path d="M342 169h16M342 174h16M342 179h11" stroke="#258a67" stroke-width="2" stroke-linecap="round"/>
+    <text class="node-title" x="378" y="169">FastAPI</text>
+    <text class="node-copy" x="378" y="188">Chat, history, and review API</text>
+    <text class="node-copy" x="378" y="204">Validates and coordinates requests</text>
+  </g>
+  <path class="flow" d="M555 182h36"/>
+  <g>
+    <rect x="597" y="137" width="235" height="90" rx="14" fill="#fff" stroke="#d8e2e8"/>
+    <circle cx="631" cy="174" r="17" fill="#fbf3e5"/>
+    <path d="M631 162v12l8 5" fill="none" stroke="#bd8840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="node-title" x="659" y="169">NeMo Guardrails</text>
+    <text class="node-copy" x="659" y="188">Input/output safety checks</text>
+    <text class="node-copy" x="659" y="204">Applied when enabled</text>
+  </g>
+  <path class="flow" d="M836 182h36"/>
+  <g>
+    <rect x="878" y="137" width="287" height="90" rx="14" fill="#edf8f2" stroke="#b8dfcb"/>
+    <circle cx="914" cy="174" r="17" fill="#d8f0e3"/>
+    <circle cx="914" cy="174" r="5" fill="#2e9c76"/>
+    <circle cx="903" cy="165" r="3" fill="#2e9c76"/>
+    <circle cx="925" cy="165" r="3" fill="#2e9c76"/>
+    <circle cx="903" cy="183" r="3" fill="#2e9c76"/>
+    <circle cx="925" cy="183" r="3" fill="#2e9c76"/>
+    <path d="m907 168 4 4m6 0 4-4m-10 6-4 6m10-6 4 6" stroke="#2e9c76" stroke-width="1.5"/>
+    <text class="node-title" x="944" y="169">LangGraph supervisor</text>
+    <text class="node-copy" x="944" y="188">Selects the appropriate workflow path</text>
+    <text class="node-copy" x="944" y="204">Persists state for human-review pauses</text>
+  </g>
+
+  <rect x="24" y="250" width="1152" height="310" rx="18" fill="#fff" stroke="#dbe5e9"/>
+  <text class="section" x="48" y="277">SPECIALIST WORKFLOW</text>
+  <path d="M1020 228v29H165v25M1020 257H445v25M1020 257H725v25M1020 257v25" fill="none" stroke="#a4b2bc" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="50" y="286" width="230" height="104" rx="13" fill="#f4f7ff" stroke="#cdd8f3"/>
+    <circle cx="78" cy="315" r="14" fill="#e4eaff"/>
+    <path d="M70 307h16v15H70zM73 311h10m-10 4h7" fill="none" stroke="#607bd4" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="node-title" x="101" y="314">Order agent</text>
+    <text class="node-copy" x="69" y="346">Reads verified order status</text>
+    <text class="node-copy" x="69" y="363">and delivery information.</text>
+  </g>
+  <g>
+    <rect x="330" y="286" width="230" height="104" rx="13" fill="#f2faf6" stroke="#c8e6d7"/>
+    <circle cx="358" cy="315" r="14" fill="#e0f3e9"/>
+    <path d="M352 307h12v16h-12zM355 311h6m-6 4h6m-6 4h4" fill="none" stroke="#398d6a" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="node-title" x="381" y="314">Policy agent</text>
+    <text class="node-copy" x="349" y="346">Finds relevant company rules</text>
+    <text class="node-copy" x="349" y="363">using Pinecone retrieval.</text>
+  </g>
+  <g>
+    <rect x="610" y="286" width="230" height="104" rx="13" fill="#fff8ee" stroke="#f0dcc0"/>
+    <circle cx="638" cy="315" r="14" fill="#ffefd8"/>
+    <path d="M638 306v18m-7-9h14m-12-6 10 12m0-12-10 12" stroke="#bf8740" stroke-width="1.6" stroke-linecap="round"/>
+    <text class="node-title" x="661" y="314">Refund agent</text>
+    <text class="node-copy" x="629" y="346">Checks refund eligibility and</text>
+    <text class="node-copy" x="629" y="363">requests review when required.</text>
+  </g>
+  <g>
+    <rect x="890" y="286" width="230" height="104" rx="13" fill="#eef8f4" stroke="#bde2d1"/>
+    <circle cx="918" cy="315" r="14" fill="#d9f0e5"/>
+    <path d="m912 315 4 4 8-9" fill="none" stroke="#258a67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="node-title" x="941" y="314">Answer agent</text>
+    <text class="node-copy" x="909" y="346">Combines verified workflow</text>
+    <text class="node-copy" x="909" y="363">results into a clear reply.</text>
+  </g>
+  <g>
+    <rect x="50" y="416" width="230" height="89" rx="12" fill="#f7f9fb" stroke="#e1e7eb"/>
+    <text class="small-label" x="68" y="440">TRANSACTIONAL SOURCE OF TRUTH</text>
+    <text class="node-title" x="68" y="463">PostgreSQL</text>
+    <text class="node-copy" x="68" y="482">Orders · messages · refund state</text>
+  </g>
+  <path d="M165 391v18" stroke="#9aaab5" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="330" y="416" width="230" height="89" rx="12" fill="#f7f9fb" stroke="#e1e7eb"/>
+    <text class="small-label" x="348" y="440">POLICY RETRIEVAL</text>
+    <text class="node-title" x="348" y="463">Pinecone</text>
+    <text class="node-copy" x="348" y="482">Company policy vectors</text>
+  </g>
+  <path d="M445 391v18" stroke="#9aaab5" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="610" y="416" width="230" height="89" rx="12" fill="#fffaf2" stroke="#efdfc8"/>
+    <text class="small-label" x="628" y="440">HUMAN-IN-THE-LOOP</text>
+    <text class="node-title" x="628" y="463">Reviewer decision</text>
+    <text class="node-copy" x="628" y="482">Approve or reject sensitive actions</text>
+  </g>
+  <path d="M725 391v18" stroke="#c29a63" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="890" y="416" width="230" height="89" rx="12" fill="#f8f4ff" stroke="#dfd2f0"/>
+    <text class="small-label" x="908" y="440">GENERATION AND EMBEDDINGS</text>
+    <text class="node-title" x="908" y="463">Amazon Bedrock</text>
+    <text class="node-copy" x="908" y="482">Response and embedding models</text>
+  </g>
+  <path d="M1005 391v18" stroke="#9aaab5" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text class="node-copy" x="50" y="541">OpenTelemetry exports API and workflow traces to Jaeger. Standalone fact extraction and semantic-memory helpers are not wired into chat.</text>
+
+  <rect x="24" y="612" width="1152" height="78" rx="15" fill="#10233a"/>
+  <text x="50" y="641" fill="#73d6af" font-size="10" font-weight="700" letter-spacing="1.3">END-TO-END</text>
+  <text x="50" y="665" fill="#e8f0f5" font-size="13" font-weight="600">Ask</text>
+  <path d="M84 660h52" stroke="#627d8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="153" y="665" fill="#e8f0f5" font-size="13" font-weight="600">Route</text>
+  <path d="M197 660h52" stroke="#627d8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="266" y="665" fill="#e8f0f5" font-size="13" font-weight="600">Retrieve verified context</text>
+  <path d="M430 660h52" stroke="#627d8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="499" y="665" fill="#e8f0f5" font-size="13" font-weight="600">Review when needed</text>
+  <path d="M650 660h52" stroke="#627d8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="719" y="665" fill="#e8f0f5" font-size="13" font-weight="600">Answer safely</text>
+  <path d="M824 660h52" stroke="#627d8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="893" y="665" fill="#c5d7e4" font-size="11">Trace the workflow in Jaeger</text>
+</svg>

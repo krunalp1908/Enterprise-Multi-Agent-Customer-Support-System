@@ -38,6 +38,8 @@ The repository also contains a browser-based customer chat and reviewer interfac
 
 ## Architecture and request flow
 
+![Enterprise Multi-Agent Support architecture diagram](./app/static/support-system-architecture.svg)
+
 ```text
 Browser
   |  GET /, /static/*
@@ -60,6 +62,18 @@ FastAPI (app/main.py)
   +-- NeMo Guardrails: input/output safety checks when enabled
   +-- OpenTelemetry OTLP/HTTP -> Jaeger
 ```
+
+<details>
+<summary>Explore the main architecture components</summary>
+
+- **FastAPI** serves the browser app and authenticated chat, history, and refund-review routes.
+- **LangGraph** routes each request through the supervisor and relevant agents, persisting workflow state in PostgreSQL.
+- **PostgreSQL** stores orders, policies, messages, events, refund requests, and workflow checkpoints.
+- **Pinecone** retrieves company policy vectors. Customer fact and semantic-memory services exist separately but are not connected to the chat workflow.
+- **Amazon Bedrock** supplies response generation and embedding models; **NeMo Guardrails** checks input/output when enabled.
+- **OpenTelemetry and Jaeger** provide local request and workflow tracing.
+
+</details>
 
 ### Workflow routing
 
