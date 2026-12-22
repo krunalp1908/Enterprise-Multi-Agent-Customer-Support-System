@@ -9,30 +9,6 @@ from app.agents import workflow
 
 
 class WorkflowTests(unittest.TestCase):
-    def setUp(self) -> None:
-        workflow.configure_rius.cache_clear()
-        workflow._index_policies_once.cache_clear()
-
-    def tearDown(self) -> None:
-        workflow.configure_rius.cache_clear()
-        workflow._index_policies_once.cache_clear()
-
-    def test_rius_is_disabled_without_key_and_does_not_capture_content(self) -> None:
-        with (
-            patch.object(workflow.settings, "rius_api_key", ""),
-            patch.object(workflow.settings, "rius_capture_content", False),
-            patch.object(workflow.rius, "init") as init,
-        ):
-            workflow.configure_rius()
-
-        init.assert_called_once_with(
-            api_key=None,
-            service_name=workflow.settings.rius_service_name,
-            capture_content=False,
-            disabled=True,
-            instruments=[],
-        )
-
     def test_order_request_retrieves_order_and_generates_answer(self) -> None:
         order = {
             "id": "ORD-1001",
@@ -43,7 +19,6 @@ class WorkflowTests(unittest.TestCase):
             "refunded": False,
         }
         with (
-            patch.object(workflow, "configure_rius"),
             patch.object(workflow.db, "get_order", return_value=order) as get_order,
             patch.object(
                 workflow, "generate_response", return_value="Your order is processing."
@@ -74,7 +49,6 @@ class WorkflowTests(unittest.TestCase):
         }
         config = {"configurable": {"thread_id": "thread-refund"}}
         with (
-            patch.object(workflow, "configure_rius"),
             patch.object(workflow, "_index_policies_once"),
             patch.object(workflow, "retrieve_policies", return_value=[]),
             patch.object(workflow.db, "get_order", return_value=order),
@@ -112,7 +86,6 @@ class WorkflowTests(unittest.TestCase):
     def test_policy_question_retrieves_policy_without_order_lookup(self) -> None:
         policies = [{"id": "returns", "title": "Returns", "text": "Return policy"}]
         with (
-            patch.object(workflow, "configure_rius"),
             patch.object(workflow, "_index_policies_once"),
             patch.object(workflow, "retrieve_policies", return_value=policies),
             patch.object(workflow.db, "get_order") as get_order,

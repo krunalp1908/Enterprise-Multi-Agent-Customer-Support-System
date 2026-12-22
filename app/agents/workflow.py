@@ -5,7 +5,6 @@ from functools import lru_cache
 from typing import Any, Generator, Literal, TypedDict
 
 import psycopg
-import rius
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.graph import END, START, StateGraph
@@ -15,6 +14,7 @@ from psycopg.rows import dict_row
 
 from app import db
 from app.config import settings
+from app.observability import traced
 from app.services.llm import generate_response
 from app.services.memory import index_policies, retrieve_policies
 
@@ -33,18 +33,6 @@ class SupportState(TypedDict, total=False):
 
 
 _ORDER_ID_PATTERN = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
-
-
-@lru_cache(maxsize=1)
-def configure_rius() -> None:
-    api_key = settings.rius_api_key.strip()
-    rius.init(
-        api_key=api_key or None,
-        service_name=settings.rius_service_name.strip() or "customer-support",
-        capture_content=settings.rius_capture_content,
-        disabled=not bool(api_key),
-        instruments=[],
-    )
 
 
 @contextmanager
@@ -79,12 +67,7 @@ def _classify_request(message: str) -> Literal["order", "policy", "refund", "gen
     return "general"
 
 
-@rius.observe(
-    name="customer_support.supervisor",
-    agent_name="support-supervisor",
-    capture_input=False,
-    capture_output=False,
-)
+@traced("customer_support.supervisor")
 def supervisor_agent(state: SupportState) -> dict[str, Any]:
     thread_id = state.get("thread_id")
     user_message = state.get("user_message")
@@ -103,12 +86,7 @@ def supervisor_agent(state: SupportState) -> dict[str, Any]:
     return update
 
 
-@rius.observe(
-    name="customer_support.order_agent",
-    agent_name="order-agent",
-    capture_input=False,
-    capture_output=False,
-)
+@traced("customer_support.order_agent")
 def order_agent(state: SupportState) -> dict[str, Any]:
     order_id = state.get("order_id")
     if not order_id:
@@ -125,12 +103,7 @@ def ensure_policy_indexed() -> int:
     return _index_policies_once()
 
 
-@rius.observe(
-    name="customer_support.policy_agent",
-    agent_name="policy-agent",
-    capture_input=False,
-    capture_output=False,
-)
+@traced("customer_support.policy_agent")
 def policy_agent(state: SupportState) -> dict[str, Any]:
     ensure_policy_indexed()
     return {
@@ -149,12 +122,7 @@ def _human_approval(value: Any) -> bool:
     raise ValueError("Refund approval must be a boolean or contain an 'approved' boolean")
 
 
-@rius.observe(
-    name="customer_support.refund_agent",
-    agent_name="refund-agent",
-    capture_input=False,
-    capture_output=False,
-)
+@traced("customer_support.refund_agent")
 def refund_agent(state: SupportState) -> dict[str, Any]:
     order_id = state.get("order_id")
     order = state.get("order")
@@ -185,12 +153,7 @@ def refund_agent(state: SupportState) -> dict[str, Any]:
     }
 
 
-@rius.observe(
-    name="customer_support.answer_agent",
-    agent_name="answer-agent",
-    capture_input=False,
-    capture_output=False,
-)
+@traced("customer_support.answer_agent")
 def answer_agent(state: SupportState) -> dict[str, Any]:
     context = {
         "route": state.get("route"),
@@ -243,7 +206,6 @@ def build_workflow(
     """Compile the workflow; use postgres_checkpointer for durable human-review pauses."""
     if checkpointer is None:
         raise ValueError("A checkpointer is required for workflow execution")
-    configure_rius()
 
     workflow = StateGraph(SupportState)
     workflow.add_node("supervisor_agent", supervisor_agent)

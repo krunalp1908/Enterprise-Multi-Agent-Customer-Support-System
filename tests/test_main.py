@@ -43,6 +43,34 @@ class MainApiTests(unittest.TestCase):
         self.addCleanup(client.__exit__, None, None, None)
         return client
 
+    def test_frontend_and_static_assets_are_served(self) -> None:
+        client = self._client(Mock())
+
+        page = client.get("/")
+        script = client.get("/static/app.js")
+        stylesheet = client.get("/static/style.css")
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('id="chatForm"', page.text)
+        self.assertEqual(script.status_code, 200)
+        self.assertIn('requestJson("/chat"', script.text)
+        self.assertEqual(stylesheet.status_code, 200)
+        self.assertIn(".chat-panel", stylesheet.text)
+
+    def test_chat_history_endpoint_returns_persisted_messages(self) -> None:
+        client = self._client(Mock())
+        messages = [
+            {"role": "user", "content": "Where is my order?"},
+            {"role": "assistant", "content": "It is on the way."},
+        ]
+
+        with patch.object(main.db, "history", return_value=messages) as load_history:
+            response = client.get("/chat/thread-1/history?limit=2")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"thread_id": "thread-1", "messages": messages})
+        load_history.assert_called_once_with("thread-1", limit=2)
+
     def test_chat_persists_messages_and_invokes_graph_with_history(self) -> None:
         graph = Mock()
         graph.get_state.return_value = SimpleNamespace(interrupts=())
