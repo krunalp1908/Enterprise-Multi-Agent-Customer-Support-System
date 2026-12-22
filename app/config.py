@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     pinecone_cloud: str = 'aws'
     pinecone_region: str = 'us-east-1'
     database_url: str = ''
+    test_database_url: str = ''
+    chat_api_key: str = ''
+    reviewer_api_key: str = ''
     rius_api_key: str = ''
     rius_service_name: str = 'enterprise-multi-agent'
     rius_capture_content: bool = False
