@@ -1,14 +1,16 @@
 import hmac
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
 import psycopg
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from rius import observe
 
 from app import db
 from app.agents.workflow import (
@@ -17,9 +19,11 @@ from app.agents.workflow import (
     postgres_checkpointer,
 )
 from app.config import settings
+from app.observability import configure_tracing, traced
 
 
 logger = logging.getLogger(__name__)
+APP_DIR = Path(__file__).resolve().parent
 
 
 class ChatRequest(BaseModel):
@@ -62,6 +66,16 @@ class RefundReviewResponse(BaseModel):
     amount: str
     order_status: str | None
     delivered: bool
+
+
+class ChatHistoryMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatHistoryResponse(BaseModel):
+    thread_id: str
+    messages: list[ChatHistoryMessage]
 
 
 class ChatResponse(BaseModel):
@@ -186,12 +200,26 @@ def _chat_authentication(
 
 
 def create_app() -> FastAPI:
+    configure_tracing(
+        settings.otel_exporter_otlp_endpoint,
+        settings.otel_service_name,
+    )
     application = FastAPI(
         title="Enterprise Multi-Agent Customer Support",
         lifespan=lifespan,
     )
+    application.mount(
+        "/static",
+        StaticFiles(directory=str(APP_DIR / "static")),
+        name="static",
+    )
+
+    @application.get("/", include_in_schema=False, response_class=FileResponse)
+    def frontend() -> FileResponse:
+        return FileResponse(APP_DIR / "templates" / "index.html")
 
     @application.get("/health")
+    @traced("customer_support.http_health")
     def health(request: Request) -> dict[str, str]:
         _get_workflow(request)
         try:
@@ -210,12 +238,7 @@ def create_app() -> FastAPI:
         response_model=ChatResponse,
         dependencies=[Depends(_chat_authentication)],
     )
-    @observe(
-        name="customer_support.http_chat",
-        agent_name="customer-support-api",
-        capture_input=False,
-        capture_output=False,
-    )
+    @traced("customer_support.http_chat")
     def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         graph = _get_workflow(request)
         thread_id = payload.thread_id or str(uuid4())
@@ -240,16 +263,26 @@ def create_app() -> FastAPI:
         return _customer_response(result, thread_id)
 
     @application.get(
+        "/chat/{thread_id}/history",
+        response_model=ChatHistoryResponse,
+        dependencies=[Depends(_chat_authentication)],
+    )
+    @traced("customer_support.http_chat_history")
+    def get_chat_history(
+        thread_id: str,
+        limit: int = Query(default=50, ge=1, le=100),
+    ) -> ChatHistoryResponse:
+        return ChatHistoryResponse(
+            thread_id=thread_id,
+            messages=db.history(thread_id, limit=limit),
+        )
+
+    @application.get(
         "/chat/{thread_id}/refunds/{request_id}",
         response_model=RefundReviewResponse,
         dependencies=[Depends(_reviewer_authentication)],
     )
-    @observe(
-        name="customer_support.http_refund_review",
-        agent_name="customer-support-api",
-        capture_input=False,
-        capture_output=False,
-    )
+    @traced("customer_support.http_refund_review")
     def get_refund_review(
         thread_id: str,
         request_id: str,
@@ -274,12 +307,7 @@ def create_app() -> FastAPI:
         response_model=ChatResponse,
         dependencies=[Depends(_reviewer_authentication)],
     )
-    @observe(
-        name="customer_support.http_refund_decision",
-        agent_name="customer-support-api",
-        capture_input=False,
-        capture_output=False,
-    )
+    @traced("customer_support.http_refund_decision")
     def decide_refund(
         thread_id: str,
         request_id: str,
