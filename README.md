@@ -450,6 +450,18 @@ uv run python -c "from dotenv import load_dotenv; import unittest; load_dotenv('
 
 The integration tests create temporary orders/messages/refund requests and clean them up. They use `TEST_DATABASE_URL`, not the app’s `DATABASE_URL`.
 
+## CI/CD deployment
+
+The [GitHub Actions workflow](.github/workflows/workflows.yaml) runs the unit/API/workflow tests and builds the Docker image on pull requests and pushes to `main` or `master`. Pushes to either branch (and manual runs on either branch) publish a commit-SHA-tagged image and `latest` to Amazon ECR, then deploy the SHA-tagged image to the EC2 self-hosted runner. Deployment checks `/health` and restores the previous container image if the new container fails to start or become healthy.
+
+Configure these GitHub repository settings:
+
+- **Variable `AWS_REGION`**: region containing the ECR repository.
+- **Variable `ECR_REPOSITORY`**: existing ECR repository name.
+- **Secret `AWS_ROLE_ARN`**: IAM role for GitHub Actions to assume through GitHub OIDC. Its trust policy should be restricted to this repository and the `main` and/or `master` branch used for deployments; grant it permission to push images to the ECR repository.
+
+The EC2 host must have a running GitHub Actions self-hosted runner labeled `self-hosted`, `linux`, `x64`, and `ec2`, plus Docker, AWS CLI, and `curl`. Attach an instance profile that permits ECR image pulls. Create `/etc/enterprise-multi-agent/.env` on the host with the application settings described above and restrict it to the deployment user. The container listens on port `8000`; configure network access and TLS termination appropriate to your environment.
+
 Most recently verified during development:
 
 - Full unit/API/workflow suite: 57 tests, no failures; five database tests skipped in the normal process-environment run.

@@ -1,0 +1,136 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      ecr_registry: ${{ steps.ecr-login.outputs.registry }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --no-dev --no-install-project
+
+      - name: Run tests
+        run: uv run --locked --no-sync python -m unittest discover -s tests
+
+      - name: Build Docker image
+        run: docker build --tag customer-support:${GITHUB_SHA} .
+
+      - name: Configure AWS credentials
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Push versioned image to Amazon ECR
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
+        env:
+          ECR_REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker tag "customer-support:${IMAGE_TAG}" "${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker tag "customer-support:${IMAGE_TAG}" "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+          docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+
+  deploy:
+    needs: build
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
+    runs-on: [self-hosted, linux, x64, ec2]
+    steps:
+      - name: Pull and deploy image on EC2
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_REGISTRY: ${{ needs.build.outputs.ecr_registry }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          app_env_file="/etc/enterprise-multi-agent/.env"
+          container_name="enterprise-multi-agent"
+          image="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+
+          if [ ! -r "$app_env_file" ]; then
+            echo "Application environment file is missing or unreadable: $app_env_file" >&2
+            exit 1
+          fi
+
+          aws ecr get-login-password --region "$AWS_REGION" \
+            | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+          docker pull "$image"
+
+          previous_image=""
+          if docker container inspect "$container_name" >/dev/null 2>&1; then
+            previous_image=$(docker inspect --format='{{.Config.Image}}' "$container_name")
+            docker stop "$container_name"
+            docker rm "$container_name"
+          fi
+
+          start_container() {
+            docker run --detach \
+              --name "$container_name" \
+              --restart unless-stopped \
+              --publish 8000:8000 \
+              --env-file "$app_env_file" \
+              "$1"
+          }
+
+          if ! start_container "$image"; then
+            echo "New container failed to start; restoring the previous image." >&2
+            if [ -n "$previous_image" ]; then
+              start_container "$previous_image"
+            fi
+            exit 1
+          fi
+
+          healthy=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then
+              healthy=1
+              break
+            fi
+            sleep 3
+          done
+
+          if [ "$healthy" -ne 1 ]; then
+            echo "New container did not become healthy; restoring the previous image." >&2
+            docker rm --force "$container_name" >/dev/null 2>&1 || true
+            if [ -n "$previous_image" ]; then
+              start_container "$previous_image"
+            fi
+            exit 1
+          fi
