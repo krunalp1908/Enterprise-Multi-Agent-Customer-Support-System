@@ -455,7 +455,7 @@ The integration tests create temporary orders/messages/refund requests and clean
 
 ## CI/CD deployment
 
-The [GitHub Actions workflow](.github/workflows/workflows.yaml) tests and builds on pull requests and pushes to `main` or `master`. On pushes and manual runs for those branches, it publishes a uniquely tagged image to Amazon ECR and deploys it to the EC2 self-hosted runner. For setup steps, IAM policies, network/storage recommendations, and troubleshooting, see the [CI/CD deployment guide](docs/deployment.md).
+The [GitHub Actions workflow](.github/workflows/workflows.yaml) tests and builds on pull requests and pushes to `main` or `master`. On pushes and manual runs for those branches, it publishes a uniquely tagged image to Amazon ECR and deploys it to the EC2 self-hosted runner. For setup steps, IAM policies, network/storage recommendations, and troubleshooting, see the [CI/CD deployment guide](deployment.md).
 
 Most recently verified during development:
 
