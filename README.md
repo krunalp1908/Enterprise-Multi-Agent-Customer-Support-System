@@ -18,6 +18,7 @@ The repository also contains a browser-based customer chat and reviewer interfac
 - [HTTP API](#http-api)
 - [Database and seed data](#database-and-seed-data)
 - [Policies, embeddings, and memory](#policies-embeddings-and-memory)
+- [CI/CD deployment](#cicd-deployment)
 - [Refund review and limitations](#refund-review-and-limitations)
 - [Tests](#tests)
 - [Troubleshooting and development history](#troubleshooting-and-development-history)
@@ -410,6 +411,8 @@ For each policy query, Pinecone selects matching IDs and PostgreSQL supplies the
 3. The customer receives only a safe acknowledgement; reviewer details are available through reviewer-authenticated routes.
 4. Approval or rejection resumes the graph and records a decision.
 
+Refund outcomes use fixed application responses rather than generated model text, so the answer cannot contradict the reviewer’s decision.
+
 The current demo never calls a payment provider. Approving an eligible, undelivered order marks it `Refund approved` in PostgreSQL; it does **not** transfer money. Rejections leave the order unrefunded. Already-refunded orders cannot be refunded again. Delivered orders are labelled `return_review`; approving the initial request produces `needs_return_review` and does not mark the order refunded.
 
 ### Known behavior and limitations
@@ -452,15 +455,7 @@ The integration tests create temporary orders/messages/refund requests and clean
 
 ## CI/CD deployment
 
-The [GitHub Actions workflow](.github/workflows/workflows.yaml) runs the unit/API/workflow tests and builds the Docker image on pull requests and pushes to `main` or `master`. Pushes to either branch (and manual runs on either branch) publish an immutable image tagged with the commit SHA, workflow run ID, and attempt number to Amazon ECR, then deploy that exact image to the EC2 self-hosted runner. Unique tags support immutable ECR repositories and workflow reruns. Deployment checks `/health` and restores the previous container image if the new container fails to start or become healthy.
-
-Configure these GitHub repository settings:
-
-- **Variable `AWS_REGION`**: region containing the ECR repository.
-- **Variable `ECR_REPOSITORY`**: existing ECR repository name.
-- **Secret `AWS_ROLE_ARN`**: IAM role for GitHub Actions to assume through GitHub OIDC. Its trust policy should be restricted to this repository and the `main` and/or `master` branch used for deployments; grant it permission to push images to the ECR repository.
-
-The EC2 host must have a running GitHub Actions self-hosted runner labeled `self-hosted`, `linux`, `x64`, and `ec2`, plus Docker, AWS CLI, and `curl`. Attach an instance profile that permits ECR image pulls. Create `/etc/enterprise-multi-agent/.env` on the host with the application settings described above and restrict it to the deployment user. The container listens on port `8000`; configure network access and TLS termination appropriate to your environment.
+The [GitHub Actions workflow](.github/workflows/workflows.yaml) tests and builds on pull requests and pushes to `main` or `master`. On pushes and manual runs for those branches, it publishes a uniquely tagged image to Amazon ECR and deploys it to the EC2 self-hosted runner. For setup steps, IAM policies, network/storage recommendations, and troubleshooting, see the [CI/CD deployment guide](docs/deployment.md).
 
 Most recently verified during development:
 
@@ -524,3 +519,4 @@ Seed inserts are idempotent and do not overwrite IDs already in PostgreSQL. Upda
 
 - [Detailed project guide](docs/Enterprise_Multi_Agent_Customer_Support_Doc.md)
 - [Implementation order](docs/Enterprise_Multi_Agent_Implementation_Order.md)
+- [CI/CD deployment guide](docs/deployment.md)

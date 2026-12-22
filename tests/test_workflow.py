@@ -58,7 +58,7 @@ class WorkflowTests(unittest.TestCase):
             patch.object(
                 workflow.db, "decide_refund_request", return_value="approved"
             ) as decide_request,
-            patch.object(workflow, "generate_response", return_value="Refund approved."),
+            patch.object(workflow, "generate_response") as generate_response,
         ):
             graph = workflow.build_workflow(InMemorySaver())
             paused = graph.invoke(
@@ -81,7 +81,51 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(record_request.call_count, 2)
         decide_request.assert_called_once_with("request-1", approved=True)
         self.assertEqual(result["refund_decision"], "approved")
-        self.assertEqual(result["response"], "Refund approved.")
+        self.assertEqual(
+            result["response"],
+            "Your refund request for order ORD-1001 has been approved. "
+            "This demo records the approval but does not transfer money.",
+        )
+        generate_response.assert_not_called()
+
+    def test_refund_decision_responses_are_deterministic(self) -> None:
+        cases = (
+            (
+                "rejected",
+                "Your refund request for order ORD-1001 was not approved.",
+            ),
+            ("already_refunded", "Order ORD-1001 has already been refunded."),
+            (
+                "needs_return_review",
+                "Order ORD-1001 is marked as delivered. Your request needs "
+                "a return review before a refund can be approved.",
+            ),
+            (
+                "missing_order_id",
+                "Please provide your order ID (for example, ORD-1001) so I can "
+                "check refund eligibility.",
+            ),
+            (
+                "order_not_found",
+                "I couldn't find order ORD-1001. Please check the order ID "
+                "and try again.",
+            ),
+        )
+        with patch.object(workflow, "generate_response") as generate_response:
+            for decision, expected_response in cases:
+                with self.subTest(decision=decision):
+                    result = workflow.answer_agent(
+                        {
+                            "route": "refund",
+                            "order_id": (
+                                None if decision == "missing_order_id" else "ORD-1001"
+                            ),
+                            "refund_decision": decision,
+                        }
+                    )
+                    self.assertEqual(result["response"], expected_response)
+
+        generate_response.assert_not_called()
 
     def test_policy_question_retrieves_policy_without_order_lookup(self) -> None:
         policies = [{"id": "returns", "title": "Returns", "text": "Return policy"}]

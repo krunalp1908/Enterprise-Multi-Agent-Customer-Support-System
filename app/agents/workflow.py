@@ -155,6 +155,34 @@ def refund_agent(state: SupportState) -> dict[str, Any]:
 
 @traced("customer_support.answer_agent")
 def answer_agent(state: SupportState) -> dict[str, Any]:
+    if state.get("route") == "refund":
+        order_id = state.get("order_id")
+        decision = state.get("refund_decision")
+        refund_responses = {
+            "approved": (
+                f"Your refund request for order {order_id} has been approved. "
+                "This demo records the approval but does not transfer money."
+            ),
+            "rejected": f"Your refund request for order {order_id} was not approved.",
+            "already_refunded": f"Order {order_id} has already been refunded.",
+            "needs_return_review": (
+                f"Order {order_id} is marked as delivered. Your request needs "
+                "a return review before a refund can be approved."
+            ),
+            "missing_order_id": (
+                "Please provide your order ID (for example, ORD-1001) so I can "
+                "check refund eligibility."
+            ),
+            "order_not_found": (
+                f"I couldn't find order {order_id}. Please check the order ID "
+                "and try again."
+            ),
+        }
+        response = refund_responses.get(decision)
+        if response is None:
+            raise RuntimeError(f"Unknown refund decision: {decision!r}")
+        return {"response": response}
+
     context = {
         "route": state.get("route"),
         "order_id": state.get("order_id"),
