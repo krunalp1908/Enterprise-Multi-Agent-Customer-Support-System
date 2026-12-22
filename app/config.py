@@ -15,9 +15,8 @@ class Settings(BaseSettings):
     test_database_url: str = ''
     chat_api_key: str = ''
     reviewer_api_key: str = ''
-    rius_api_key: str = ''
-    rius_service_name: str = 'enterprise-multi-agent'
-    rius_capture_content: bool = False
+    otel_service_name: str = 'enterprise-multi-agent'
+    otel_exporter_otlp_endpoint: str = ''
     enable_nemo: bool = True
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
