@@ -2,6 +2,9 @@ FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    HOME=/home/app \
+    XDG_CACHE_HOME=/home/app/.cache \
+    HF_HOME=/home/app/.cache/huggingface \
     PATH="/app/.venv/bin:${PATH}"
 
 WORKDIR /app
@@ -15,7 +18,10 @@ COPY app ./app
 COPY data ./data
 COPY rails ./rails
 
-RUN addgroup --system app && adduser --system --ingroup app app
+RUN addgroup --system app \
+    && adduser --system --home /home/app --ingroup app app \
+    && mkdir -p /home/app/.cache \
+    && chown -R app:app /home/app
 USER app
 
 EXPOSE 8000
