@@ -1,4 +1,5 @@
 fastapi>=0.115,<1
+boto3>=1.34,<2
 uvicorn[standard]>=0.30,<1
 jinja2>=3.1,<4
 python-dotenv>=1,<2
