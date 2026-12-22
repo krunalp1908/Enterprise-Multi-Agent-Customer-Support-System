@@ -18,6 +18,7 @@ class GenerateResponseTests(unittest.TestCase):
 
         with (
             patch.object(settings, "bedrock_chat_model", "amazon.nova-lite-v1:0"),
+            patch.object(settings, "enable_nemo", False),
             patch("app.services.llm.get_bedrock_client", return_value=client),
         ):
             result = generate_response("Where is my order?")
@@ -46,10 +47,27 @@ class GenerateResponseTests(unittest.TestCase):
 
         with (
             patch.object(settings, "bedrock_chat_model", "amazon.nova-lite-v1:0"),
+            patch.object(settings, "enable_nemo", False),
             patch("app.services.llm.get_bedrock_client", return_value=client),
         ):
             with self.assertRaisesRegex(RuntimeError, "no text content"):
                 generate_response("Please help.")
+
+    def test_uses_guardrails_when_enabled(self) -> None:
+        with (
+            patch.object(settings, "bedrock_chat_model", "amazon.nova-lite-v1:0"),
+            patch.object(settings, "enable_nemo", True),
+            patch(
+                "app.services.llm.generate_guarded_response",
+                return_value="Safe reply.",
+            ) as generate_guarded_response,
+            patch("app.services.llm.get_bedrock_client") as get_client,
+        ):
+            result = generate_response("Where is my order?")
+
+        self.assertEqual(result, "Safe reply.")
+        generate_guarded_response.assert_called_once_with("Where is my order?")
+        get_client.assert_not_called()
 
 
 if __name__ == "__main__":

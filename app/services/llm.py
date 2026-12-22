@@ -1,5 +1,6 @@
 from app.config import settings
 from app.services.aws_client import get_bedrock_client
+from app.services.guardrails import generate_guarded_response
 
 
 def generate_response(prompt: str) -> str:
@@ -9,6 +10,9 @@ def generate_response(prompt: str) -> str:
     model_id = settings.bedrock_chat_model.strip()
     if not model_id:
         raise ValueError("BEDROCK_CHAT_MODEL must not be empty")
+
+    if settings.enable_nemo:
+        return generate_guarded_response(prompt)
 
     response = get_bedrock_client().converse(
         modelId=model_id,
