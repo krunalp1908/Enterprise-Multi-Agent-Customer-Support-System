@@ -452,7 +452,7 @@ The integration tests create temporary orders/messages/refund requests and clean
 
 ## CI/CD deployment
 
-The [GitHub Actions workflow](.github/workflows/workflows.yaml) runs the unit/API/workflow tests and builds the Docker image on pull requests and pushes to `main` or `master`. Pushes to either branch (and manual runs on either branch) publish a commit-SHA-tagged image and `latest` to Amazon ECR, then deploy the SHA-tagged image to the EC2 self-hosted runner. Deployment checks `/health` and restores the previous container image if the new container fails to start or become healthy.
+The [GitHub Actions workflow](.github/workflows/workflows.yaml) runs the unit/API/workflow tests and builds the Docker image on pull requests and pushes to `main` or `master`. Pushes to either branch (and manual runs on either branch) publish an immutable image tagged with the commit SHA, workflow run ID, and attempt number to Amazon ECR, then deploy that exact image to the EC2 self-hosted runner. Unique tags support immutable ECR repositories and workflow reruns. Deployment checks `/health` and restores the previous container image if the new container fails to start or become healthy.
 
 Configure these GitHub repository settings:
 
