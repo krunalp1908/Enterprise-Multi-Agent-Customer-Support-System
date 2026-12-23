@@ -519,4 +519,4 @@ Seed inserts are idempotent and do not overwrite IDs already in PostgreSQL. Upda
 
 - [Detailed project guide](docs/Enterprise_Multi_Agent_Customer_Support_Doc.md)
 - [Implementation order](docs/Enterprise_Multi_Agent_Implementation_Order.md)
-- [CI/CD deployment guide](docs/deployment.md)
+- [CI/CD deployment guide](deployment.md)
